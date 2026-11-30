@@ -1,0 +1,35 @@
+#!/bin/bash
+# Set this Claude session's status line text: the purple label and the grey status.
+#   sl label "FIN-2793 booked order"   purple text
+#   sl status "next: FIN-2075 note"    grey text after the ·
+#   sl "label" "status"                both at once
+#   sl clear                           back to the session name, no status
+# Finds the session by walking up from this process to the Claude process that owns it,
+# so it works from a `!` prompt command and from Claude's own Bash tool.
+
+session_id=""
+pid=$$
+while [ -n "$pid" ] && [ "$pid" -gt 1 ]; do
+  if [ -f "$HOME/.claude/sessions/$pid.json" ]; then
+    session_id=$(jq -r .sessionId "$HOME/.claude/sessions/$pid.json")
+    break
+  fi
+  pid=$(ps -o ppid= -p "$pid" | tr -d ' ')
+done
+
+if [ -z "$session_id" ]; then
+  echo "sl: not running inside a Claude session" >&2
+  exit 1
+fi
+
+label_file="$HOME/.claude/statusline-labels/$session_id"
+status_file="$HOME/.claude/session-status/$session_id.txt"
+mkdir -p "$(dirname "$label_file")" "$(dirname "$status_file")"
+
+case "$1" in
+  label) printf '%s\n' "$2" > "$label_file" ;;
+  status) printf '%s\n' "$2" > "$status_file" ;;
+  clear) : > "$label_file"; : > "$status_file" ;;
+  "") echo "usage: sl label TEXT | sl status TEXT | sl LABEL STATUS | sl clear" >&2; exit 1 ;;
+  *) printf '%s\n' "$1" > "$label_file"; printf '%s\n' "$2" > "$status_file" ;;
+esac
