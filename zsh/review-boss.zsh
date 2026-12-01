@@ -3,18 +3,21 @@
 #
 # The launcher runs whatever `node` is on PATH, and mise picks that from the
 # current directory, so wawa-clinic's .node-version (22.16) would win there.
-# review-boss needs >= 22.20, so the alias names the version explicitly.
+# review-boss needs >= 22.20, so the alias names the version explicitly. It
+# runs mise from the review-boss checkout, which has no mise config, so a
+# project's mise.toml (wawa-clinic's tools, .env and PATH) never applies.
 # --host 127.0.0.1 because the server has no authentication; --port 4327
 # because podium already listens on review-boss's default, 4317.
 #
 # `reviewboss` starts the server in the background, detached from the shell
-# (&! is zsh's disown), logging to ~/.review-boss/server.log.
+# (backgrounded inside a subshell, so it never joins the job table and the
+# cd stays out of your shell), logging to ~/.review-boss/server.log.
 # `reviewboss-kill` sends SIGTERM to whatever listens on 4327, which the
 # server handles by cancelling its agents and cleaning up before it exits.
 
 if [[ -x "$HOME/.local/bin/review-boss" ]]; then
   export REVIEW_BOSS_ROOTS="$HOME/Documents/github:$HOME/Documents/work"
-  alias reviewboss='nohup mise exec node@22.22.2 -- "$HOME/.local/bin/review-boss" --host 127.0.0.1 --port 4327 >> "$HOME/.review-boss/server.log" 2>&1 &!'
+  alias reviewboss='(cd "$HOME/Documents/github/review-boss" && nohup mise exec node@22.22.2 -- "$HOME/.local/bin/review-boss" --host 127.0.0.1 --port 4327 >> "$HOME/.review-boss/server.log" 2>&1 &)'
   alias reviewboss-kill='lsof -tiTCP:4327 -sTCP:LISTEN | xargs kill'
 else
   echo "\033[38;5;12mreview-boss is not installed\033[0m"
