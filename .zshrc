@@ -140,7 +140,7 @@ nvctab() {
 # a check for its relevant binary, app, env var, or repo path, so the file
 # can be checked in unconditionally and self-activates only on machines
 # where the guard passes. Sourced in lexical order; name fragments after
-# the app (e.g. supercollider.zsh, tidal.zsh, todoist.zsh, wawa.zsh,
+# the app (e.g. supercollider.zsh, tidal.zsh, tmux.zsh, todoist.zsh, wawa.zsh,
 # wiki.zsh).
 #
 # New machine setup: symlink the directory so fragments are picked up —

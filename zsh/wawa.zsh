@@ -1,4 +1,4 @@
-# Wawa Rails app — aliases and tmux bootstrap. Only symlinked into
+# Wawa Rails app aliases. Only symlinked into
 # ~/.config/zsh on the work laptop; the personal laptop doesn't symlink
 # this fragment, so no guard is needed here.
 
@@ -22,41 +22,4 @@ if [[ -n "$VAULT_DIR" ]]; then
 else
     echo "\033[38;5;9mwarning: \$VAULT_DIR not set — 'wiki' alias not registered. Set it in ~/.zshenv (e.g. export WIKI_DIR=\"\$HOME/Documents/wiki\").\033[0m"
   echo
-fi
-
-_tattach() {
-  if [[ -n $TMUX ]]; then
-    tmux switch-client -t "=$1"
-  else
-    tmux attach -t "=$1"
-  fi
-}
-
-# tn: new tmux session codeN (next free N) rooted at $PWD with claude / nvim /
-# terms windows, plus a tcN alias to get back to it.
-tn() {
-  local n=1
-  while tmux has-session -t "=code$n" 2>/dev/null; do (( n++ )); done
-
-  tmux new-session -d -s "code$n" -c "$PWD" -n claude
-  tmux new-window  -t "=code$n:" -c "$PWD" -n nvim
-  tmux new-window  -t "=code$n:" -c "$PWD" -n terms
-
-  alias tc$n="_tattach code$n"
-  _tattach "code$n"
-}
-
-# Aliases only live in the shell that defined them, so new shells pick up
-# tcN for every codeN session already running.
-for session in ${(f)"$(tmux list-sessions -F '#S' 2>/dev/null)"}; do
-  [[ $session == code<-> ]] && alias tc${session#code}="_tattach $session"
-done
-unset session
-
-alias ts="tmux attach -t server"
-alias ts2="tmux attach -t server2"
-alias tw="tmux attach -t wiki"
-
-if [[ -n "$WORK_DIR" ]]; then
-    alias work='cd "$WORK_DIR"'
 fi
