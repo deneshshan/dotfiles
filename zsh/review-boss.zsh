@@ -2,10 +2,10 @@
 # installed (scripts/install.sh links ~/.local/bin/review-boss).
 #
 # The launcher runs whatever `node` is on PATH, and mise picks that from the
-# current directory, so wawa-clinic's .node-version (22.16) would win there.
+# current directory, so a project's older .node-version would win there.
 # review-boss needs >= 22.20, so the alias names the version explicitly. It
 # runs mise from the review-boss checkout, which has no mise config, so a
-# project's mise.toml (wawa-clinic's tools, .env and PATH) never applies.
+# project's mise.toml (its tools, .env and PATH) never applies.
 # --host 127.0.0.1 because the server has no authentication; --port 4327
 # because podium already listens on review-boss's default, 4317.
 #
