@@ -1,7 +1,7 @@
 #!/bin/bash
 # Set this Claude session's status line text: the purple label and the grey status.
-#   sl label "FIN-2793 booked order"   purple text
-#   sl status "next: FIN-2075 note"    grey text after the ·
+#   sl label "inventory refactor"      purple text
+#   sl status "next: save migration"   grey text after the ·
 #   sl "label" "status"                both at once
 #   sl clear                           back to the session name, no status
 # Finds the session by walking up from this process to the Claude process that owns it,
