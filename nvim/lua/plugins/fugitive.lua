@@ -17,12 +17,25 @@ return {
         hi clear DiffAdd
         hi DiffAdd gui=bold guifg=#709080 guibg=#313b36
         hi clear DiffChange
-        hi DiffChange guibg=#332a2f
+        hi DiffChange guifg=#a89fa4 guibg=#332a2f
         hi clear DiffDelete
         hi DiffDelete gui=bold guibg=#332a2f
         hi clear DiffText
         hi DiffText gui=bold guifg=#ecbcbc guibg=#41363c
       ]])
+
+      vim.api.nvim_create_autocmd("OptionSet", {
+        pattern = "diff",
+        callback = function()
+          local buf = vim.api.nvim_get_current_buf()
+          if vim.wo.diff then
+            vim.treesitter.stop(buf)
+            vim.bo[buf].syntax = vim.bo[buf].filetype
+          else
+            pcall(vim.treesitter.start, buf)
+          end
+        end,
+      })
     end,
   }
 }
